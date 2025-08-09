@@ -1,0 +1,69 @@
+{% extends "network/layout.html" %}
+
+{% block body %}
+    <div class="container">
+        <div class="row">
+            <div class="col-md-3">
+                <img src="{{ profile_user.profile_picture }}" alt="{{ profile_user.username }}" class="profile-pic">
+            </div>
+            <div class="col-md-9">
+                <h2>{{ profile_user.username }}</h2>
+                <p>Followers: <span id="followers-count">{{ followers_count }}</span></p>
+                <p>Following: {{ following_count }}</p>
+                {% if user.is_authenticated and user != profile_user %}
+                    <button class="btn btn-primary" id="follow-button" onclick="followUser('{{ profile_user.username }}')">
+                        {% if is_following %}
+                            Unfollow
+                        {% else %}
+                            Follow
+                        {% endif %}
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <h3>Posts</h3>
+            {% for post in posts %}
+                <div class="post">
+                    <div class="post-header">
+                        <div class="profile-pic">
+                            <div class="profile-pic-inner">{{ post.user.username.0|upper }}</div>
+                        </div>
+                        <div>
+                            <div class="username"><a href="{% url 'profile' post.user.username %}">{{ post.user.username }}</a></div>
+                            <div class="timestamp">{{ post.timestamp }}</div>
+                        </div>
+                    </div>
+                    <div class="post-content" id="post-content-{{ post.id }}">{{ post.content }}</div>
+                    <div class="post-actions">
+                        <span>Likes: <span id="like-count-{{ post.id }}">{{ post.likes.count }}</span></span>
+                        {% if user.is_authenticated %}
+                            <button class="btn btn-sm btn-outline-danger" id="like-button-{{ post.id }}" onclick="likePost({{ post.id }})">
+                                {% if post.id in liked_posts %}
+                                    Unlike
+                                {% else %}
+                                    Like
+                                {% endif %}
+                            </button>
+                        {% endif %}
+                        {% if user == post.user %}
+                            <button class="btn btn-sm btn-outline-primary" onclick="editPost({{ post.id }})">Edit</button>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <nav aria-label="Page navigation">
+        <ul class="pagination justify-content-center">
+            {% if posts.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ posts.previous_page_number }}">Previous</a></li>
+            {% endif %}
+            {% if posts.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ posts.next_page_number }}">Next</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endblock %}
